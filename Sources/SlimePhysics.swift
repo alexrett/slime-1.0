@@ -17,7 +17,7 @@ class SlimePhysics {
     let gravity: CGFloat = -1650
     let maxFallSpeed: CGFloat = -980
     let crawlSpeed: CGFloat = 62
-    let slimeR: CGFloat = 21
+    let slimeR: CGFloat = 28
 
     // Grab cursor
     var grabbedCursor: Bool = false
@@ -53,7 +53,7 @@ class SlimePhysics {
     }
 
     init(screenBounds: CGRect) {
-        position = CGPoint(x: screenBounds.midX, y: screenBounds.minY + 40)
+        position = CGPoint(x: screenBounds.midX, y: screenBounds.minY + slimeR + 8)
     }
 
     func update(
