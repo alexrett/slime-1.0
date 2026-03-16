@@ -34,7 +34,8 @@ struct SlimeRenderer {
         slimeColor: SlimeState.SlimeColor,
         stamina: CGFloat,
         mousePos: CGPoint,
-        wobblePhase: Double
+        wobblePhase: Double,
+        moveSpeed: CGFloat = 0
     ) {
         let _ = slimeColor
         let _ = mousePos
@@ -43,6 +44,19 @@ struct SlimeRenderer {
         context.translateBy(x: position.x, y: position.y)
         context.rotate(by: rotation)
         context.scaleBy(x: squashX, y: squashY)
+
+        // Walking bounce — hop up/down and squish rhythmically when crawling.
+        let onSurface = (emotion != .jumping && emotion != .falling)
+        let crawlIntensity = onSurface ? min(moveSpeed / 40.0, 1.0) : 0
+        let stepFreq = 3.8  // hops per second
+        let stepPhase = wobblePhase * stepFreq
+        // Use abs(sin) for a bouncy hop feel (always goes up, snaps back down).
+        let hop = CGFloat(abs(sin(stepPhase))) * 5.0 * crawlIntensity
+        let squishCycle = CGFloat(sin(stepPhase * 2.0))  // double freq for squish
+        let stepSquashX = 1.0 + squishCycle * 0.06 * crawlIntensity
+        let stepSquashY = 1.0 - squishCycle * 0.06 * crawlIntensity
+        context.translateBy(x: 0, y: hop)
+        context.scaleBy(x: stepSquashX, y: stepSquashY)
 
         let palette = palette(forStamina: stamina)
         let breath = 1 + CGFloat(sin(wobblePhase * 1.35)) * 0.006

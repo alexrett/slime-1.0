@@ -20,8 +20,8 @@ A cute desktop pet slime that lives on your macOS screen. It crawls along screen
 ### Build from Source
 
 ```bash
-git clone https://github.com/alexrett/nyanslime.git
-cd nyanslime
+git clone https://github.com/alexrett/slime-1.0.git
+cd slime-1.0
 swift build -c release --arch arm64 --arch x86_64
 ```
 

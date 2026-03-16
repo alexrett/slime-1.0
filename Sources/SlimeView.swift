@@ -30,6 +30,10 @@ class SlimeView: NSView {
     // Platforms cache
     private var platforms: [CGRect] = []
 
+    // Actual slime movement speed (computed from position delta, not velocity)
+    private var prevSlimePos: CGPoint = .zero
+    private var actualSlimeSpeed: CGFloat = 0
+
     override init(frame frameRect: NSRect) {
         physics = SlimePhysics(screenBounds: frameRect)
         state = SlimeState()
@@ -87,6 +91,7 @@ class SlimeView: NSView {
         installMouseMonitors()
         mousePos = currentMousePosition()
         lastMousePos = mousePos
+        prevSlimePos = physics.position
 
         // Start display link
         startDisplayLink()
@@ -163,6 +168,12 @@ class SlimeView: NSView {
             applyCursorWeightDrag(dt: dt)
         }
 
+        // Compute actual movement speed from position delta.
+        let posDelta = hypot(physics.position.x - prevSlimePos.x, physics.position.y - prevSlimePos.y)
+        let rawSlimeSpeed = dt > 0 ? posDelta / CGFloat(dt) : 0
+        actualSlimeSpeed = actualSlimeSpeed * 0.7 + rawSlimeSpeed * 0.3
+        prevSlimePos = physics.position
+
         // Redraw
         setNeedsDisplay(bounds)
     }
@@ -186,7 +197,8 @@ class SlimeView: NSView {
             slimeColor: state.slimeColor,
             stamina: state.visualStamina,
             mousePos: mousePos,
-            wobblePhase: state.wobblePhase
+            wobblePhase: state.wobblePhase,
+            moveSpeed: actualSlimeSpeed
         )
     }
 
